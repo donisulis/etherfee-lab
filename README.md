@@ -5,13 +5,13 @@ Dashboard Gradio yang membandingkan **Logistic Regression**, **KNN**, dan **Rand
 Doni Sulistiyawan (12010223140055), Laboratorium Teknologi Keuangan, Universitas Diponegoro.
 
 ## Demo
-https://etherfee-lab.onrender.com
+https://etherfee-lab.vercel.app
 
 ## Isi
 - `app.py`: data, pelatihan tiga model, dan tampilan Gradio. Variabel `app` adalah aplikasi ASGI (FastAPI) yang dijalankan oleh uvicorn.
 - `ethereum.csv`: 4.901 transaksi Ethereum yang sudah dibersihkan di notebook Colab.
 - `requirements.txt`: daftar library Python.
-- `Dockerfile`, `render.yaml`: konfigurasi deploy Render (paket gratis).
+- `vercel.json`, `.python-version`: konfigurasi deploy Vercel (paket Hobby, gratis).
 
 ## Menjalankan lokal
 ```bash
@@ -19,11 +19,7 @@ pip install -r requirements.txt
 python app.py   # buka http://localhost:7860
 ```
 
-## Deploy (Render, gratis)
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/donisulis/etherfee-lab)
+## Deploy (Vercel, gratis)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/donisulis/etherfee-lab)
 
-1. Login ke https://render.com dengan akun GitHub.
-2. New > Blueprint, pilih repo ini. Render membaca `render.yaml` dan membangun `Dockerfile`.
-3. Setelah selesai, dashboard tersedia di https://etherfee-lab.onrender.com
-
-Catatan: layanan gratis Render tidur setelah tidak ada pengunjung, jadi akses pertama bisa butuh sekitar satu menit untuk menyala kembali.
+Import repo ini di https://vercel.com/new. Vercel mendeteksi `app.py` (variabel `app`, aplikasi ASGI/FastAPI) sebagai aplikasi Python. Tombol prediksi memakai `queue=False` agar cocok dengan server serverless.

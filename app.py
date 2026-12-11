@@ -3,8 +3,7 @@ EtherFee Lab: perbandingan Logistic Regression, KNN, dan Random Forest
 untuk klasifikasi fee transaksi Ethereum (tinggi/rendah).
 Doni Sulistiyawan (12010223140055), Laboratorium Teknologi Keuangan.
 
-Versi deploy: Gradio dipasang sebagai aplikasi ASGI (FastAPI) di variabel `app`,
-dijalankan uvicorn di dalam container (Dockerfile) di Render.
+Versi deploy Vercel: Gradio dipasang sebagai aplikasi ASGI (FastAPI) di variabel `app`.
 """
 import os
 os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")   # tanpa telemetri: start server lebih cepat
@@ -439,7 +438,7 @@ with gr.Blocks(title="EtherFee Lab") as demo:
                                   for b, v, h, mi, d in test[FEATURES].sample(4, random_state=7).values],
                         inputs=[in_block, in_value, in_hour, in_min, in_day], label="Contoh dari data uji")
             go_btn.click(verdict, [in_block, in_value, in_hour, in_min, in_day], out,
-                         queue=False)   # prediksi ringan, langsung dijawab tanpa antrean
+                         queue=False)   # tanpa antrean: cocok untuk server serverless Vercel
 
         with gr.Tab("Bandingkan model"):
             gr.HTML(f"""<div class='headline'>{BEST} paling baik membedakan fee tinggi dan rendah (ROC-AUC {best_auc:.1%})</div>
@@ -471,7 +470,7 @@ with gr.Blocks(title="EtherFee Lab") as demo:
     gr.HTML("<div class='foot'>Doni Sulistiyawan (12010223140055), Lab Teknologi Keuangan. "
             "Label fee tinggi/rendah adalah klasifikasi internal proyek, bukan estimasi gas resmi Ethereum.</div>")
 
-# ---------- 8. Aplikasi ASGI (dijalankan uvicorn) ----------
+# ---------- 8. Aplikasi ASGI untuk Vercel ----------
 app = gr.mount_gradio_app(FastAPI(), demo, path="/", theme=theme, css=CSS, js=APP_JS,
                           ssr_mode=False, footer_links=[])
 
