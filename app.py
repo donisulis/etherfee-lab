@@ -100,9 +100,9 @@ def _dark(fig, h=360):
     fig.update_layout(template="plotly_dark", height=h,
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                       font=dict(family="Plus Jakarta Sans, sans-serif", color=MUTED, size=12),
-                      margin=dict(l=8, r=8, t=28, b=8), hovermode="x unified",
+                      margin=dict(l=8, r=8, t=44, b=8), hovermode="x unified",
                       hoverlabel=dict(bgcolor="#1B1626", bordercolor="#3A3150", font=dict(color=TXT)),
-                      legend=dict(orientation="h", y=1.12, x=0, font=dict(color=TXT)))
+                      legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, font=dict(color=TXT)))
     fig.update_xaxes(gridcolor=GRIDC, zeroline=False, linecolor=GRIDC)
     fig.update_yaxes(gridcolor=GRIDC, zeroline=False, linecolor=GRIDC, side="right")
     return fig
@@ -131,7 +131,9 @@ def fig_metrics():
                     textposition="outside", textfont=dict(color=TXT, size=11))
     fig.update_yaxes(range=[0, 1.1], tickformat=".0%")
     fig.update_layout(bargap=0.3, bargroupgap=0.08)
-    return _dark(fig, 400)
+    fig = _dark(fig, 420)
+    fig.update_layout(margin=dict(t=96))
+    return fig
 
 def fig_roc():
     fig = go.Figure()
@@ -143,8 +145,9 @@ def fig_roc():
                         name=f"{n} ({results[n]['ROC-AUC']:.3f})")
     fig.update_xaxes(title="False positive rate")
     fig.update_yaxes(title="True positive rate", side="left")
-    fig.update_layout(hovermode="closest")
-    return _dark(fig, 400)
+    fig = _dark(fig, 440)
+    fig.update_layout(hovermode="closest", margin=dict(t=110))
+    return fig
 
 def fig_cm(name):
     cm = results[name]["cm"]
@@ -273,7 +276,9 @@ CSS = """
 :root{--bg:#0D0A14;--panel:rgba(22,18,32,.72);--line:rgba(255,255,255,.07);--txt:#ECE9F5;--mut:#8E87A6;
  --green:#2BD9A0;--orange:#F5A524;--pink:#FF6B8A;--violet:#8B7CFF;}
 html,body,gradio-app,.main,.wrap{background:var(--bg)!important}
-.gradio-container{max-width:1320px!important;margin:0 auto!important;background:transparent!important;
+html,body{overflow-x:hidden}
+.gradio-container .main, .gradio-container .wrap, .gradio-container .contain{min-width:0!important;max-width:100%!important}
+.gradio-container{max-width:min(1320px,100vw)!important;width:100%!important;min-width:0!important;margin:0 auto!important;background:transparent!important;
  font-family:'Plus Jakarta Sans',sans-serif!important;color:var(--txt)!important;position:relative;isolation:isolate}
 /* cahaya ungu yang bergerak pelan */
 .gradio-container::before,.gradio-container::after{content:'';position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);pointer-events:none}
@@ -303,7 +308,7 @@ input[type=range]{accent-color:var(--violet)}
 .nav-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:10px;padding:7px 12px;font-size:13px;color:var(--txt)}
 .chip.user{background:linear-gradient(135deg,#8B7CFF,#D946EF);border:none;font-weight:700}
-.live{font-size:13px;color:var(--green);display:flex;align-items:center;gap:8px}
+.live{font-size:13px;color:var(--green);display:flex;align-items:center;gap:8px;white-space:nowrap}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite}
 
 /* tabs */
@@ -336,10 +341,10 @@ button[role=tab][aria-selected=true]::after{display:none!important}
 .mc-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#120E1C;background:var(--c)}
 .mc-id{flex:1;min-width:0}.mc-id b{display:block;font-size:15px}.mc-id small{color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .mc-star{font-size:20px;color:var(--mut)}.mc-star.on{color:var(--orange);text-shadow:0 0 12px rgba(245,165,36,.7)}
-.mc-mid{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:18px 0 14px}
+.mc-mid{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:18px 0 14px}
 .mc-big{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--c)}
-.mc-mid small{color:var(--mut);font-size:12px;white-space:nowrap}.mc-mid em{font-style:normal;color:var(--txt);margin-left:6px}
-.spark{width:150px;height:46px;flex-shrink:0}
+.mc-mid small{color:var(--mut);font-size:12px}.mc-mid em{font-style:normal;color:var(--txt);margin-left:6px;white-space:nowrap}
+.spark{width:100%;height:44px;display:block}
 .spark polyline{stroke-dasharray:100;animation:draw 1.6s cubic-bezier(.3,.7,.2,1) both calc(var(--d) + .3s);filter:drop-shadow(0 0 6px var(--c))}
 .mc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .mc-stats small{display:block;color:var(--mut);font-size:11.5px}.mc-stats b{font-size:14px;font-variant-numeric:tabular-nums}
@@ -376,7 +381,38 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--orange)!importa
 .subline{color:var(--mut);font-size:13.5px;line-height:1.55;margin:0 2px 14px;max-width:80ch}
 .foot{color:var(--mut);font-size:12.5px;text-align:center;padding:18px 0 6px}
 table{color:var(--txt)!important} th{color:var(--mut)!important}
-@media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.mcs{grid-template-columns:1fr}}
+.brand{white-space:nowrap}
+/* ---------- responsif ---------- */
+@media (max-width:1100px){
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kpi:last-child{grid-column:1/-1}
+ .mcs{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+ .epoch{flex-direction:column;align-items:stretch;gap:10px}
+ .epoch-r{text-align:left;max-width:none}
+}
+@media (max-width:640px){
+ .gradio-container{padding-left:10px!important;padding-right:10px!important}
+ .nav{padding:10px 2px 14px;gap:10px}
+ .nav .chip:not(.user){display:none}
+ .nav, .nav-r{flex-wrap:nowrap!important}
+ .brand{font-size:17px}
+ [role=tablist]{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}
+ [role=tablist]::-webkit-scrollbar{display:none}
+ button[role=tab]{padding:7px 9px!important;font-size:13px!important;white-space:nowrap;flex-shrink:0}
+ .kpi{padding:14px}
+ .epoch{flex-direction:column;align-items:stretch;gap:10px}
+ .epoch-r{text-align:left;max-width:none}
+ .mc{padding:16px}
+ .panel{padding:14px!important}
+ .vd-big{font-size:26px}
+ .headline{font-size:19px}
+}
+/* tabel contoh & tabel data: gulir di dalam kotaknya sendiri, bukan seluruh halaman */
+.panel table, .gradio-container table{min-width:0}
+.panel .table-wrap, .panel [class*=table-container], .panel .gallery{max-width:100%;overflow-x:auto}
+.gradio-container .row > .column{min-width:min(100%,280px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 """
 
@@ -426,12 +462,12 @@ with gr.Blocks(title="EtherFee Lab") as demo:
     with gr.Tabs():
         with gr.Tab("Dashboard"):
             with gr.Row(equal_height=False):
-                with gr.Column(scale=8, min_width=600):
+                with gr.Column(scale=8, min_width=300):
                     gr.HTML(KPI_HTML)
                     with gr.Column(elem_classes="plotwrap"):
                         gr.Plot(fig_hero(), label="Median fee transaksi (ETH) per interval waktu dan batas fee tinggi", show_label=True)
                     gr.HTML(CARDS_HTML)
-                with gr.Column(scale=4, min_width=320, elem_classes="panel"):
+                with gr.Column(scale=4, min_width=300, elem_classes="panel"):
                     gr.HTML("<div class='side-t'>Cek fee transaksi</div>"
                             "<div class='side-s'>Isi detail transaksi, lalu lihat putusan ketiga model sekaligus.</div>")
                     in_block = gr.Number(value=int(test["Blockno"].iloc[0]), label="Nomor blok", precision=0)
@@ -448,7 +484,7 @@ with gr.Blocks(title="EtherFee Lab") as demo:
             go_btn.click(verdict, [in_block, in_value, in_hour, in_min, in_day], out,
                          queue=False)   # tanpa antrean: cocok untuk server serverless Vercel
 
-        with gr.Tab("Bandingkan model"):
+        with gr.Tab("Bandingkan"):
             gr.HTML(f"""<div class='headline'>{BEST} paling baik membedakan fee tinggi dan rendah (ROC-AUC {best_auc:.1%})</div>
             <div class='subline'>ROC-AUC dipakai sebagai acuan karena tidak tertipu model yang selalu menebak satu kelas.
             F1 tinggi dengan AUC di bawah 50% berarti model hampir selalu menebak fee tinggi.
@@ -464,7 +500,7 @@ with gr.Blocks(title="EtherFee Lab") as demo:
                     with gr.Column(elem_classes="plotwrap"):
                         gr.Plot(fig_cm(n), label=f"Confusion matrix {n}")
 
-        with gr.Tab("Data transaksi"):
+        with gr.Tab("Data"):
             gr.HTML(f"""<div class='headline'>{len(data):,} transaksi setelah duplikat dibuang</div>
             <div class='subline'>Median fee data training {FEE_THRESHOLD:.6f} ETH menjadi garis pemisah fee tinggi dan rendah.</div>""")
             with gr.Row():
