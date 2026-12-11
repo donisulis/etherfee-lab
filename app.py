@@ -10,6 +10,14 @@ os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")   # tanpa telemetri: 
 import warnings
 warnings.filterwarnings("ignore")
 
+if os.environ.get("VERCEL"):
+    # Server Vercel tidak punya /dev/shm, sehingga multiprocessing.Lock() gagal.
+    # Gradio memakainya untuk gr.Examples, jadi diganti threading.Lock (cukup untuk satu proses).
+    import multiprocessing, threading
+    multiprocessing.Lock = lambda *a, **k: threading.Lock()
+    multiprocessing.RLock = lambda *a, **k: threading.RLock()
+    os.environ.setdefault("GRADIO_TEMP_DIR", "/tmp/gradio")   # satu-satunya folder yang bisa ditulis
+
 from pathlib import Path
 import numpy as np
 import pandas as pd
