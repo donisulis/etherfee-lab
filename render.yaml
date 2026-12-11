@@ -1,0 +1,10 @@
+# Blueprint Render untuk EtherFee Lab (paket gratis)
+services:
+  - type: web
+    name: etherfee-lab
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /config
+    autoDeploy: true
