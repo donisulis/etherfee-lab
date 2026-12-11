@@ -3,19 +3,20 @@ EtherFee Lab: perbandingan Logistic Regression, KNN, dan Random Forest
 untuk klasifikasi fee transaksi Ethereum (tinggi/rendah).
 Doni Sulistiyawan (12010223140055), Laboratorium Teknologi Keuangan.
 
-Berjalan di dua tempat:
-- Gradio-Lite (Pyodide, langsung di browser) lewat index.html di Cloudflare Pages
-- Lokal: python app.py
+Versi deploy: Gradio dipasang sebagai aplikasi ASGI (FastAPI) di variabel `app`,
+dijalankan uvicorn di dalam container (Dockerfile) di Render.
 """
 import os
 os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")   # tanpa telemetri: start server lebih cepat
 import warnings
 warnings.filterwarnings("ignore")
 
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import gradio as gr
+from fastapi import FastAPI
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
@@ -25,7 +26,7 @@ from sklearn.metrics import (accuracy_score, precision_score, recall_score,
                              f1_score, roc_auc_score, confusion_matrix, roc_curve)
 
 # ---------- 1. Data (sudah dibersihkan dari notebook Colab) ----------
-data = pd.read_csv("ethereum.csv", sep=";")
+data = pd.read_csv(Path(__file__).parent / "ethereum.csv", sep=";")
 data["DateTime (UTC)"] = pd.to_datetime(data["DateTime (UTC)"], errors="coerce")
 data = data.drop_duplicates().sort_values("UnixTimestamp").reset_index(drop=True)
 data["Transaction_Hour"] = data["DateTime (UTC)"].dt.hour.fillna(0).astype(int)
@@ -413,11 +414,7 @@ table["Parameter terbaik"] = [", ".join(f"{k}={v}" for k, v in results[n]["param
 
 
 # ---------- 7. Layout ----------
-_blocks_kw = {"title": "EtherFee Lab"}
-if int(gr.__version__.split(".")[0]) < 6:
-    _blocks_kw.update(css=CSS, theme=theme, js=APP_JS)
-
-with gr.Blocks(**_blocks_kw) as demo:
+with gr.Blocks(title="EtherFee Lab") as demo:
     gr.HTML(NAV_HTML)
     with gr.Tabs():
         with gr.Tab("Dashboard"):
@@ -474,9 +471,10 @@ with gr.Blocks(**_blocks_kw) as demo:
     gr.HTML("<div class='foot'>Doni Sulistiyawan (12010223140055), Lab Teknologi Keuangan. "
             "Label fee tinggi/rendah adalah klasifikasi internal proyek, bukan estimasi gas resmi Ethereum.</div>")
 
-# ---------- 8. Menjalankan aplikasi ----------
-# Gradio 6 menerima css/theme/js di launch(); Gradio 5 (dipakai Gradio-Lite) di Blocks().
-if int(gr.__version__.split(".")[0]) >= 6:
-    demo.launch(css=CSS, theme=theme, js=APP_JS, footer_links=[])
-else:
-    demo.launch()
+# ---------- 8. Aplikasi ASGI (dijalankan uvicorn) ----------
+app = gr.mount_gradio_app(FastAPI(), demo, path="/", theme=theme, css=CSS, js=APP_JS,
+                          ssr_mode=False, footer_links=[])
+
+if __name__ == "__main__":   # jalankan lokal: python app.py
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=7860)
